@@ -1,22 +1,34 @@
 #include "../include/sdl_backend/sdl_backend.h++"
 #include "../include/framebuffer/framebuffer.h++"
+#include "../include/3d/point3d.h++"
+#include "../include/3d/face3d.h++"
+#include "../include/obj/obj.h++"
 
 int main(void) {
 
-    Framebuffer frameBuffer(300, 300);
+    Framebuffer frameBuffer(1920, 1080, 500.0f);
     SDLBackend backend;
 
-    if(!backend.init(frameBuffer.get_width(), frameBuffer.get_height(), 4, 10.0f)) {
+    if(!backend.init(frameBuffer.get_width(), frameBuffer.get_height(), 1, 10.0f)) {
         return 1;
     }
 
     //Preprocessing
-    std::vector<Face> faces = OBJ::load("../obj/diablo3_pose.obj");
-
+    Point3D p1(0, 0, 100);
+    Point3D p2(50, 50, 50);
+    Point3D p3(100, 299, 100);
+    Face3D f(p1, p2, p3);
+    OBJ obj("./obj/diablo3_pose.obj");
 
     while(backend.begin_frame()) {
         //Start framebuffer update here
 
+        //ScreenFace f2 = f.project_orthogonal(frameBuffer);
+        //frameBuffer.draw_face(f2, COLOUR_PRESET::WHITE);
+        for(Face3D f : obj.get_faces()) {
+            ScreenFace f2 = f.project_orthogonal(frameBuffer);
+            frameBuffer.draw_face(f2, COLOUR_PRESET::WHITE);
+        }
 
 
 
