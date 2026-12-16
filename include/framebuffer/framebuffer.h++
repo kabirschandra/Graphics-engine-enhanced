@@ -4,31 +4,10 @@
 #include <iostream>
 #include <cstdint>
 #include "../colour/colour.h++"
+#include "../math/math.h++"
+#include "./screen_coordinates.h++"
 
 
-typedef struct ScreenPoint {
-    int x;
-    int y;
-
-    void print(void) {
-        std::cout << "{x, y} = {" << this->x << ", " << this->y << "}\n";
-        return;
-    }
-
-} ScreenPoint;
-
-typedef struct ScreenFace {
-    ScreenPoint p1;
-    ScreenPoint p2;
-    ScreenPoint p3;
-
-    ScreenFace(ScreenPoint p1, ScreenPoint p2, ScreenPoint p3) {
-        this->p1 = p1;
-        this->p2 = p2;
-        this->p3 = p3;
-    }
-
-} ScreenFace;
 
 class Framebuffer {
     private:
@@ -121,17 +100,17 @@ class Framebuffer {
         return;
     }
 
-    void draw_face(ScreenPoint v1, ScreenPoint v2, ScreenPoint v3, Colour colour) {
+    void draw_wireframe(ScreenFace f, Colour colour, bool cull = true) {
 
-        this->draw_line(v1, v2, colour);
-        this->draw_line(v2, v3, colour);
-        this->draw_line(v3, v1, colour);
+        float totalArea = math::signed_area(f.p1, f.p2, f.p3);
+        if(1.0f > totalArea && cull) {
+            return;
+        }
 
-        return;
-    }
+        this->draw_line(f.p1, f.p2, colour);
+        this->draw_line(f.p2, f.p3, colour);
+        this->draw_line(f.p3, f.p1, colour);
 
-    void draw_face(ScreenFace f, Colour colour) {
-        draw_face(f.p1, f.p2, f.p3, colour);
         return;
     }
 
@@ -140,7 +119,13 @@ class Framebuffer {
         return;
     }
 
-    void fill_triangle_scanline(ScreenFace f, Colour colour) {
+    void fill_triangle_scanline(ScreenFace f, Colour colour, bool cull = true) {
+
+        float totalArea = math::signed_area(f.p1, f.p2, f.p3);
+        if(1.0f > totalArea && cull) {
+            return;
+        }
+
 
         if(f.p1.y > f.p2.y) {
             std::swap(f.p1, f.p2);
@@ -202,6 +187,38 @@ class Framebuffer {
         return;
     }
 
+
+
+    void fill_triangle_barycentric(ScreenFace f, Colour colour, bool cull) {
+        int xMin = std::min(std::min(f.p1.x, f.p2.x), f.p3.x);
+        int xMax = std::max(std::max(f.p1.x, f.p2.x), f.p3.x);
+        int yMin = std::min(std::min(f.p1.y, f.p2.y), f.p3.y);
+        int yMax = std::max(std::max(f.p1.y, f.p2.y), f.p3.y);
+
+        for(int y = yMin; y < yMax; y++) {
+            for(int x = xMin; x < xMax; x++) {
+
+                float totalArea = math::signed_area(f.p1, f.p2, f.p3);
+                if(1.0f > totalArea && cull) {
+                    return;
+                }
+                if(totalArea == 0.0f) {
+                    return;
+                }
+                float alpha = math::signed_area(ScreenPoint(x, y), f.p2, f.p3) / totalArea;
+                float beta = math::signed_area(ScreenPoint(x, y), f.p3, f.p1) / totalArea;
+                float gamma = math::signed_area(ScreenPoint(x, y), f.p1, f.p2) / totalArea;
+
+                if(alpha < 0 || beta < 0 || gamma < 0) {
+                    continue;
+                } else {
+                    draw_pixel(ScreenPoint(x, y), colour);
+                }
+            }
+        }
+
+        return;
+    }
 };
 
 
