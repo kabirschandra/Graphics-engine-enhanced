@@ -135,6 +135,68 @@ class Framebuffer {
         return;
     }
 
+    void fill_triangle_scanline(ScreenFace f, Colour colour) {
+
+        if(f.p1.y > f.p2.y) {
+            std::swap(f.p1, f.p2);
+        }
+        if(f.p2.y > f.p3.y) {
+            std::swap(f.p2, f.p3);
+        }
+        if(f.p1.y > f.p2.y) {
+            std::swap(f.p1, f.p2);
+        }
+
+
+        float p1x = static_cast<float>(f.p1.x);
+        float p1y = static_cast<float>(f.p1.y);
+
+        float p2x = static_cast<float>(f.p2.x);
+        float p2y = static_cast<float>(f.p2.y);
+
+        float p3x = static_cast<float>(f.p3.x);
+        float p3y = static_cast<float>(f.p3.y);
+
+        for(int y = f.p2.y; y < f.p3.y; y++) {
+            float m1 = (p3x - p2x) / (p3y - p2y);
+            float b1 = p2x - (m1 * p2y);
+
+            float m2 = (p3x - p1x) / (p3y - p1y);
+            float b2 = p1x - (m2 * p1y);
+
+            //x = ml * y + bl
+            int x1 = static_cast<int>((m1 * y) + b1);
+            int x2 = static_cast<int>((m2 * y) + b2);
+
+            int xMin = std::ceil(std::min(x1, x2));
+            int xMax = std::floor(std::max(x1, x2));
+
+            for(int x = xMin; x < xMax; x++) {
+                draw_pixel(ScreenPoint(x, y), colour);
+            }
+        }
+        for(int y = f.p1.y; y < f.p2.y; y++) {
+            float m1 = (p1x - p2x) / (p1y - p2y);
+            float b1 = p2x - (m1 * p2y);
+
+            float m2 = (p3x - p1x) / (p3y - p1y);
+            float b2 = p1x - (m2 * p1y);
+
+            //x = ml * y + bl
+            int x1 = static_cast<int>((m1 * y) + b1);
+            int x2 = static_cast<int>((m2 * y) + b2);
+
+            int xMin = std::ceil(std::min(x1, x2));
+            int xMax = std::floor(std::max(x1, x2));
+
+            for(int x = xMin; x < xMax; x++) {
+                draw_pixel(ScreenPoint(x, y), colour);
+            }
+        }
+
+        return;
+    }
+
 };
 
 

@@ -54,26 +54,43 @@ class OBJ {
 
             } else if(type == "f") {
 
-                std::string v1, v2, v3;
+                std::string v;
+                std::vector<int> faceIdx = {};
 
-                if(stream >> v1 >> v2 >> v3) {
+                int loops = 0;
+                while(stream >> v) {
+
                     try {
-                        int i1 = std::stoi(v1) - 1;
-                        int i2 = std::stoi(v2) - 1;
-                        int i3 = std::stoi(v3) - 1;
-                        this->faces.push_back(Face3D(verticies.at(i1), verticies.at(i2), verticies.at(i3)));
+                        int i = std::stoi(v) - 1;
+                        faceIdx.push_back(i);
 
                     } catch(const std::invalid_argument &e) {
                         std::cerr << "Malformed face: " << fileName << ", line: " << line << "\n";
+                        return 2;
 
                     } catch(const std::out_of_range &e) {
                         std::cerr << "Invalid face index in: " << fileName << ", line: " << line << "\n";
                         return  2;
                     }
 
+
+                    loops++;
+                }
+
+                if(loops < 3) {
+                    std::cerr << "Inapropriate polygon: " << fileName << ", line: " << line << "\n";
+                    return 2;
+
                 } else {
-                    std::cerr << "Failed to record faces in: " << fileName << ", line: " << line << "\n";
-                    return 3;
+                    //Triangulate
+                    for(int i = 1; i + 1 < faceIdx.size(); i++) {
+                        this->faces.push_back(Face3D(
+                            verticies[faceIdx[0]],
+                            verticies[faceIdx[i]],
+                            verticies[faceIdx[i + 1]]
+                        ));
+                    }
+                
                 }
 
 

@@ -3,5 +3,6 @@ mkdir -p ./bin
 clear
 clear
 clear
-clang++ ./src/main.c++ -Wall -Wextra -Werror -std=c++23 -o ./bin/out -lSDL3
+rm ./bin/out
+clang++ -std=c++20 -fsanitize=address -I./include -I/opt/homebrew/include ./src/*.c++ -L/opt/homebrew/lib -lSDL3 -o ./bin/out
 ./bin/out
