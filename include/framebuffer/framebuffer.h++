@@ -205,9 +205,10 @@ class Framebuffer {
                 if(totalArea == 0.0f) {
                     return;
                 }
-                float alpha = math::signed_area(ScreenPoint(x, y), f.p2, f.p3) / totalArea;
-                float beta = math::signed_area(ScreenPoint(x, y), f.p3, f.p1) / totalArea;
-                float gamma = math::signed_area(ScreenPoint(x, y), f.p1, f.p2) / totalArea;
+                Vec3 v = math::barycentric(f, ScreenPoint(x, y));
+                float alpha = v.t1;
+                float beta = v.t2;
+                float gamma = v.t3;
 
                 if(alpha < 0 || beta < 0 || gamma < 0) {
                     continue;
