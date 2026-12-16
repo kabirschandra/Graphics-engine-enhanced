@@ -27,11 +27,14 @@ int main(void) {
     ScreenPoint p3(100, 299);
 
     while(backend.begin_frame()) {
+        frameBuffer.clear(COLOUR_PRESET::BLACK);
         //Start framebuffer update here
 
         //ScreenFace f2 = f.project_orthogonal(frameBuffer);
         //frameBuffer.draw_face(f2, COLOUR_PRESET::WHITE);
-        frameBuffer.fill_triangle_scanline(ScreenFace(p1, p2, p3), COLOUR_PRESET::WHITE);
+        frameBuffer.fill_triangle_scanline(ScreenFace(p1, p2, p3), COLOUR_PRESET::BLUE);
+        p1.x++;
+        p2.y++;
         /*
         for(Face3D f : obj.get_faces()) {
             ScreenFace f2 = f.project_orthogonal(frameBuffer);

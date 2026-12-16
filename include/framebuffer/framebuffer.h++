@@ -135,6 +135,11 @@ class Framebuffer {
         return;
     }
 
+    void clear(Colour colour = COLOUR_PRESET::BLACK){
+        std::fill(this->data.begin(), this->data.end(), static_cast<uint32_t>(colour.get_colour()));
+        return;
+    }
+
     void fill_triangle_scanline(ScreenFace f, Colour colour) {
 
         if(f.p1.y > f.p2.y) {
