@@ -103,9 +103,13 @@ class OBJ {
         return 0;
     }
 
-    const std::vector<Face3D> &get_faces(void) const {
+    std::vector<Face3D> &get_faces(void) {
         return this->faces;
     }
+
+
+
+
 };
 
 

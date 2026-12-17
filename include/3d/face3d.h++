@@ -1,6 +1,6 @@
 #pragma once
 #include "./point3d.h++"
-#include "../framebuffer/framebuffer.h++"
+#include "../framebuffer/screen_coordinates.h++"
 
 typedef struct Face3D {
 
@@ -14,11 +14,7 @@ typedef struct Face3D {
         this->p3 = p3;
     }
 
-
-    ScreenFace project_orthogonal(Framebuffer &framebuffer) {
-
-        return ScreenFace(this->p1.project_orthogonal(framebuffer), this->p2.project_orthogonal(framebuffer) , this->p3.project_orthogonal(framebuffer));
-    }
+    
 
 } Face3D;
 

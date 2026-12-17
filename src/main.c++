@@ -1,47 +1,60 @@
 #include "../include/sdl_backend/sdl_backend.h++"
 #include "../include/framebuffer/framebuffer.h++"
+#include "../include/framebuffer/additional.h++"
 #include "../include/3d/point3d.h++"
 #include "../include/3d/face3d.h++"
 #include "../include/obj/obj.h++"
+#include "../include/3d/depth_buffer.h++"
+#include "../include/3d/painters_algorithm.h++"
+#include "../include/3d/transforms.h++"
 
 int main(void) {
 
     Framebuffer frameBuffer(1280, 720, 300.0f);
     SDLBackend backend;
 
-    if(!backend.init(frameBuffer.get_width(), frameBuffer.get_height(), 1, 10.0f)) {
+    if(!backend.init(frameBuffer.get_width(), frameBuffer.get_height(), 1, 30.0f)) {
         return 1;
     }
 
     //Preprocessing
-
+    DepthBuffer d(frameBuffer);
     
-    Point3D p1(0, 0, 100);
-    Point3D p2(50, 50, 50);
-    Point3D p3(100, 299, 100);
+    Point3D p1(-150, -100, 0);
+    Point3D p2(150, -100, 0);
+    Point3D p3(0, 200, 0);
     Face3D f(p1, p2, p3);
     
     OBJ obj("./obj/diablo3_pose.obj");
 
+    float angle = 0;
     while(backend.begin_frame()) {
         frameBuffer.clear(COLOUR_PRESET::BLACK);
+        d.clear();
         //Start framebuffer update here
 
-        /*
-        ScreenFace f2 = f.project_orthogonal(frameBuffer);
-        frameBuffer.draw_face(f2, COLOUR_PRESET::WHITE);
-        frameBuffer.fill_triangle_barycentric(ScreenFace(p1, p2, p3), COLOUR_PRESET::BLUE);
-        p1.x++;
-        p2.y++;
-        */
-        
-        for(Face3D f : obj.get_faces()) {
-            ScreenFace f2 = f.project_orthogonal(frameBuffer);
-            frameBuffer.draw_wireframe(f2, COLOUR_PRESET::WHITE, true);
+        //OBJECT TRANSFORM, CAMERA TRANSFORM, PERSPECTIVE TRANSFORM
+        float radius = 3;
+        Point3D eye(
+            radius * std::sin(angle),
+            0, 
+            radius * std::cos(angle)
+        );
+        Point3D centre(0, 0, 0);
+        Point3D up(0, 1, 0);
+        auto fobj = obj.get_faces();
+        for(auto &face : fobj) {
+
+            //face = transforms::homogenous_rotate(face, 0, angle, 0); 
+            face = transforms::camera_transform(face, eye, centre,up);
+
+            Face3D fr = transforms::homogenous_project_perspective
+            (face, frameBuffer.get_width(), frameBuffer.get_height(), frameBuffer.get_scale(), 3.0f);
+            d.render({fr}, COLOUR_PRESET::DARK_RED, true);
         }
+        angle+=0.01;
         
-
-
+        frameBuffer.draw_wireframe(fobj, COLOUR_PRESET::WHITE, 3.0f, true);
         //End
         backend.end_frame(frameBuffer.get_data());
     }

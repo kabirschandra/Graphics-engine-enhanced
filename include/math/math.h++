@@ -1,8 +1,6 @@
 #pragma once
 #include <cmath>
-#include "../framebuffer/framebuffer.h++"
 #include "./framebuffer/screen_coordinates.h++"
-
 
 template <typename T>
 class Vec3 {
@@ -19,6 +17,8 @@ class Vec3 {
 };
 
 
+
+
 namespace math {
 
 
@@ -32,7 +32,7 @@ namespace math {
         return 0.5f * ((by-ay)*(bx+ax) + (cy-by)*(cx+bx) + (ay-cy)*(ax+cx));   
     };
 
-    Vec3<float> barycentric(ScreenFace f, ScreenPoint p) {
+    Vec3<float> barycentric_coordinates(ScreenFace f, ScreenPoint p) {
 
         Vec3<float> v(std::nanf(""), std::nanf(""), std::nanf(""));
         float totalArea = math::signed_area(f.p1, f.p2, f.p3);
