@@ -46,6 +46,16 @@ namespace math {
         return v;
     }
 
+    Vec3<float> cross_product(Vec3<float> v1, Vec3<float> v2) {
+        Vec3<float> r = {
+            v1.t2 * v2.t3 - v1.t3 * v2.t2,
+            v1.t3 * v2.t1 - v1.t1 * v2.t3,
+            v1.t1 * v2.t2 - v1.t2 * v2.t1
+        };
+
+        return r;
+    }
+
 
 }
 
