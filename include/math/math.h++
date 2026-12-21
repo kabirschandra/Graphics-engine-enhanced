@@ -71,7 +71,7 @@ namespace math {
         }
 
         float magnitude(Vec3<float> v) {
-            return std::sqrtf(std::powf(v.t1, 2) + std::powf(v.t2, 2) + std::powf(v.t3, 2));
+            return std::sqrt(std::pow(v.t1, 2) + std::pow(v.t2, 2) + std::pow(v.t3, 2));
         }
 
         float cos_angle(Vec3<float> v1, Vec3<float> v2) {

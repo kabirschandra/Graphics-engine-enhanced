@@ -19,7 +19,7 @@ typedef struct Face3D {
         Vec3<float> u = {
             this->p2.x - this->p1.x,
             this->p2.y - this->p1.y,    
-            this->p2.y - this->p1.y,    
+            this->p2.z - this->p1.z,    
         };
         Vec3<float> v = {
             this->p3.x - this->p1.x,

@@ -49,7 +49,7 @@ int main(void) {
         Point3D up(0, 1, 0);
         Camera camera = {eye, centre, up};
         auto fobj = obj.get_faces();
-        auto fNorm = d3_additional::generate_normals(obj.get_faces(), frameBuffer, 10);
+        auto fNorm = d3_additional::generate_normals(obj.get_faces(), frameBuffer, 60);
 
         for(auto &face : fobj) {
 
@@ -61,18 +61,6 @@ int main(void) {
 
             d.render({fr}, cT, true);
         }
-
-        for(auto &face : fNorm) {
-            face = transforms::camera_transform(face, camera);
-            Face3D fr = transforms::homogenous_project_perspective(face, frameBuffer.get_width(), frameBuffer.get_height(), frameBuffer.get_scale(), 3.0f);
-
-            frameBuffer.draw_line(
-                {static_cast<int>(fr.p1.x), static_cast<int>(fr.p1.y)},
-                {static_cast<int>(fr.p2.x), static_cast<int>(fr.p2.y)},
-                COLOUR_PRESET::RED
-            );
-        }
-
 
         angle+=0.01;
         
