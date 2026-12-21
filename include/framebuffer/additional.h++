@@ -10,7 +10,7 @@
 
 
 
-namespace additional {
+namespace fb_additional {
 
     void fill_colour(Framebuffer &buff, ScreenFace f, bool cull) {
         int xMin = std::min(std::min(f.p1.x, f.p2.x), f.p3.x);

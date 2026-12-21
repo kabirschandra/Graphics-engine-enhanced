@@ -7,7 +7,8 @@
 #include "../include/3d/depth_buffer.h++"
 #include "../include/3d/painters_algorithm.h++"
 #include "../include/3d/transforms.h++"
-#include "../include/3d/lambert_shading.h++"
+#include "../include/3d/shading.h++"
+#include "../include/3d/additional.h++"
 
 int main(void) {
 
@@ -46,17 +47,33 @@ int main(void) {
         );
         Point3D centre(0, 0, 0);
         Point3D up(0, 1, 0);
+        Camera camera = {eye, centre, up};
         auto fobj = obj.get_faces();
+        auto fNorm = d3_additional::generate_normals(obj.get_faces(), frameBuffer, 10);
+
         for(auto &face : fobj) {
 
             //face = transforms::homogenous_rotate(face, 0, angle, 0); 
-            face = transforms::camera_transform(face, eye, centre,up);
+            face = transforms::camera_transform(face, camera);
 
-            Colour cT = lambert_shading::shade_triangle(face, c, {2, 3, 5}, 1, 0.5);
+            Colour cT = shading::shade_triangle_phong(face, c, {2, 3, 5}, camera);
             Face3D fr = transforms::homogenous_project_perspective(face, frameBuffer.get_width(), frameBuffer.get_height(), frameBuffer.get_scale(), 3.0f);
 
             d.render({fr}, cT, true);
         }
+
+        for(auto &face : fNorm) {
+            face = transforms::camera_transform(face, camera);
+            Face3D fr = transforms::homogenous_project_perspective(face, frameBuffer.get_width(), frameBuffer.get_height(), frameBuffer.get_scale(), 3.0f);
+
+            frameBuffer.draw_line(
+                {static_cast<int>(fr.p1.x), static_cast<int>(fr.p1.y)},
+                {static_cast<int>(fr.p2.x), static_cast<int>(fr.p2.y)},
+                COLOUR_PRESET::RED
+            );
+        }
+
+
         angle+=0.01;
         
         //frameBuffer.draw_wireframe(fobj, COLOUR_PRESET::WHITE, 3.0f, true);

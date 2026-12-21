@@ -3,6 +3,7 @@
 #include "./point3d.h++"
 #include "./face3d.h++"
 #include "../math/math.h++"
+#include "../camera/camera.h++"
 
 namespace transforms {
 
@@ -238,6 +239,14 @@ namespace transforms {
 
         return Face3D(p1, p2, p3);
     }
+    Face3D camera_transform(Face3D f, Camera c) {
+        Point3D eye = c.eye;
+        Point3D centre = c.centre;
+        Point3D up = c.up;
+
+        return camera_transform(f, eye, centre, up);
+    }
+
 
 };
 
