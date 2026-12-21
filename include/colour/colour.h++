@@ -56,8 +56,31 @@ class Colour {
     Colour(uint8_t r, uint8_t g, uint8_t b) {
         this->set_colour(r, g, b);
     }
+    Colour(uint32_t colour) {
+        this->colour = colour;
+    }
     Colour(COLOUR_PRESET colour) {
         this->colour = static_cast<uint32_t>(colour);
+    }
+
+    uint32_t get_red(void) {
+        return ((this->colour >> 16) & 0xFF);
+    }
+    uint32_t get_green(void) {
+        return ((this->colour >> 8) & 0xFF);
+    }
+    uint32_t get_blue(void) {
+        return ((this->colour) & 0xFF);
+    }
+
+    void adjust_brightness(float s) {
+        s = std::max(0.0f, s);
+        this->colour = Colour(
+            static_cast<uint8_t>(this->get_red() * s),
+            static_cast<uint8_t>(this->get_green() * s),
+            static_cast<uint8_t>(this->get_blue() * s)
+        ).get_colour();
+        return;
     }
 
     void set_colour(uint8_t r, uint8_t g, uint8_t b) {

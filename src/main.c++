@@ -7,6 +7,7 @@
 #include "../include/3d/depth_buffer.h++"
 #include "../include/3d/painters_algorithm.h++"
 #include "../include/3d/transforms.h++"
+#include "../include/3d/lambert_shading.h++"
 
 int main(void) {
 
@@ -28,7 +29,10 @@ int main(void) {
     OBJ obj("./obj/diablo3_pose.obj");
 
     float angle = 0;
+    Colour c = COLOUR_PRESET::WHITE;
     while(backend.begin_frame()) {
+
+
         frameBuffer.clear(COLOUR_PRESET::BLACK);
         d.clear();
         //Start framebuffer update here
@@ -48,13 +52,14 @@ int main(void) {
             //face = transforms::homogenous_rotate(face, 0, angle, 0); 
             face = transforms::camera_transform(face, eye, centre,up);
 
-            Face3D fr = transforms::homogenous_project_perspective
-            (face, frameBuffer.get_width(), frameBuffer.get_height(), frameBuffer.get_scale(), 3.0f);
-            d.render({fr}, COLOUR_PRESET::DARK_RED, true);
+            Colour cT = lambert_shading::shade_triangle(face, c, {2, 3, 5}, 1, 0.5);
+            Face3D fr = transforms::homogenous_project_perspective(face, frameBuffer.get_width(), frameBuffer.get_height(), frameBuffer.get_scale(), 3.0f);
+
+            d.render({fr}, cT, true);
         }
         angle+=0.01;
         
-        frameBuffer.draw_wireframe(fobj, COLOUR_PRESET::WHITE, 3.0f, true);
+        //frameBuffer.draw_wireframe(fobj, COLOUR_PRESET::WHITE, 3.0f, true);
         //End
         backend.end_frame(frameBuffer.get_data());
     }

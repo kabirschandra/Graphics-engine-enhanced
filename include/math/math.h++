@@ -46,17 +46,58 @@ namespace math {
         return v;
     }
 
-    Vec3<float> cross_product(Vec3<float> v1, Vec3<float> v2) {
-        Vec3<float> r = {
-            v1.t2 * v2.t3 - v1.t3 * v2.t2,
-            v1.t3 * v2.t1 - v1.t1 * v2.t3,
-            v1.t1 * v2.t2 - v1.t2 * v2.t1
-        };
 
-        return r;
+    namespace vector {
+        Vec3<float> cross_product(Vec3<float> v1, Vec3<float> v2) {
+            Vec3<float> r = {
+                v1.t2 * v2.t3 - v1.t3 * v2.t2,
+                v1.t3 * v2.t1 - v1.t1 * v2.t3,
+                v1.t1 * v2.t2 - v1.t2 * v2.t1
+            };
+
+            return r;
+        }
+
+        float dot_product(Vec3<float> v1, Vec3<float> v2) {
+            float product = 0.0f;
+
+            product = (
+                v1.t1 * v2.t1 +
+                v1.t2 * v2.t2 + 
+                v1.t3 * v2.t3
+            );
+
+            return product;
+        }
+
+        float magnitude(Vec3<float> v) {
+            return std::sqrtf(std::powf(v.t1, 2) + std::powf(v.t2, 2) + std::powf(v.t3, 2));
+        }
+
+        float cos_angle(Vec3<float> v1, Vec3<float> v2) {
+            float dot = math::vector::dot_product(v1, v2);
+            float v1Mag = math::vector::magnitude(v1);
+            float v2Mag = math::vector::magnitude(v2);
+
+            if(v1Mag * v2Mag == 0) {
+                return 0.0f;
+            }
+
+            return (dot / (v1Mag * v2Mag));
+        }
+
+        Vec3<float> normalise(Vec3<float> v) {
+            Vec3<float> normalised = v;
+            float magnitude = math::vector::magnitude(v);
+
+            normalised.t1 /= magnitude;
+            normalised.t2 /= magnitude;
+            normalised.t3 /= magnitude;
+
+            return normalised;
+        }
+
     }
-
-
 }
 
 
