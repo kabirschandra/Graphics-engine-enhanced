@@ -4,6 +4,7 @@
 #include "./face3d.h++"
 #include "../math/math.h++"
 #include "../camera/camera.h++"
+#include "./line3d.h++"
 
 namespace transforms {
 
@@ -165,6 +166,14 @@ namespace transforms {
         return Face3D(p1, p2, p3);
     }
 
+    Line3D homogenous_project_perspective(Line3D l, int width, int height, float scale, float focus) {
+
+        Matrix projection = viewport_matrix(width, height, scale) * perspective_matrix(focus);
+
+        
+        return Line3D(homogenous(projection, l.start), homogenous(projection, l.end));
+    }
+
     Point3D homogenous_project_orthogonal(Point3D p, int width, int height, float scale) {
         return homogenous(viewport_matrix(width, height, scale), p);
     }
@@ -247,7 +256,14 @@ namespace transforms {
         return camera_transform(f, eye, centre, up);
     }
 
+    Point3D camera_transform(Point3D p, Camera c) {
+        return homogenous(camera_matrix(c.eye, c.centre, c.up), p);
+    }
 
+    Line3D camera_transform(Line3D l, Camera c) {
+        return {homogenous(camera_matrix(c.eye, c.centre, c.up), l.start),
+                homogenous(camera_matrix(c.eye, c.centre, c.up), l.end)};
+    }
 };
 
 

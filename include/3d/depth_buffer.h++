@@ -6,6 +6,7 @@
 #include "./face3d.h++"
 #include <cmath>
 #include "./point3d.h++"
+#include "./line3d.h++"
 #include "../framebuffer/screen_coordinates.h++"
 
 class DepthBuffer {
@@ -20,6 +21,60 @@ class DepthBuffer {
 
     void clear(void) {
         std::fill(this->depthBuffer.begin(), this->depthBuffer.end(), -std::numeric_limits<float>::infinity());
+        return;
+    }
+
+
+    void render(Line3D l, Colour colour, int scale = 1) {
+        int x1 = l.start.x;
+        int y1 = l.start.y;
+
+        int x2 = l.end.x;
+        int y2 = l.end.y;
+
+        int xStart = x1;
+        int xEnd = x2;
+
+        int yStart = y1;
+        int yEnd = y2;
+
+        for(int xP = xStart - scale; xP < xStart + scale; xP++) {
+            for(int yP = yStart - scale; yP < yStart + scale; yP++) {
+                
+                x1 = std::clamp(xP, 0, fb.get_width() - 1);
+                x2 = std::clamp(xEnd + (xP - xStart), 0, fb.get_width() - 1);
+
+
+                y1 = std::clamp(yP, 0, fb.get_height() - 1);
+                y2 = std::clamp(yEnd + (yP - yStart), 0, fb.get_height() - 1);
+
+                //NEED DEPTH TESTING
+                fb.draw_line(ScreenPoint(x1, y1), ScreenPoint(x2, y2), colour);
+            }
+        }
+
+        return;
+    }
+
+
+    void render(Point3D p, Colour colour, int scale = 1) {
+
+        int x = p.x;
+        int y = p.y;
+
+        for(int xc = x - scale; xc < x + scale; xc++) {
+            for(int yc = y - scale; yc < y + scale; yc++) {
+
+                int xp = std::clamp(xc, 0, fb.get_width() - 1);
+                int yp = std::clamp(yc, 0, fb.get_height() - 1);
+
+                float cZ = this->depthBuffer[yp * fb.get_width() + xp];
+                if(p.z > cZ) {
+                    fb.draw_pixel(ScreenPoint(xp, yp), colour);
+                }
+            }
+
+        }
         return;
     }
 
